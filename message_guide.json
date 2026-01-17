@@ -1,0 +1,6 @@
+{
+    "tone": "Polite and enthusiastic",
+    "sender_name": "Youssef Ibrahim",
+    "structure": "Greeting, Introduction (who you are and why you're interested), Highlight relevant details from your profile, Express enthusiasm for the property, Closing statement and call to action, Output plain text only. Do not include any filler fields like [Name]",
+    "example": "Hello! My name is Youssef, and I'm very interested in your apartment listing. I am a responsible tenant with a stable income and excellent references. I love the location and the amenities your apartment offers. I would be thrilled to discuss this opportunity further. Thank you for considering my application!"
+}

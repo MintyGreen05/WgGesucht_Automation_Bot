@@ -1,0 +1,199 @@
+# Main/pipeline.py
+import os
+import time
+import json
+import re
+import logging
+from typing import List, Dict, Any
+from datetime import datetime
+
+import requests
+from dotenv import load_dotenv
+from azure.core.credentials import AzureKeyCredential
+from azure.ai.inference import ChatCompletionsClient
+from azure.ai.inference.models import SystemMessage, UserMessage
+
+# -------- Config & setup ----------------------------------------------------
+load_dotenv()
+KEY = os.environ.get("KEY_TOKEN")
+if not KEY:
+    raise RuntimeError("Missing KEY_TOKEN in .env")
+
+ENDPOINT = os.environ.get("AI_ENDPOINT", "https://models.github.ai/inference")
+MODEL = os.environ.get("AI_MODEL", "meta/Meta-Llama-3.1-8B-Instruct")
+PROCESSED_FILE = os.environ.get("PROCESSED_FILE", "processed_listings.json")
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+client = ChatCompletionsClient(endpoint=ENDPOINT, credential=AzureKeyCredential(KEY))
+
+# -------- Helpers: JSON storage ----------------------------------------------
+def load_processed() -> List[Dict[str, Any]]:
+    if os.path.exists(PROCESSED_FILE):
+        with open(PROCESSED_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+def save_processed(data: List[Dict[str, Any]]):
+    with open(PROCESSED_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def is_processed(listing_id: str, processed: List[Dict[str, Any]]) -> bool:
+    return any(item.get("id") == listing_id for item in processed)
+
+def upsert_processed(record: Dict[str, Any], processed: List[Dict[str, Any]]):
+    for i, item in enumerate(processed):
+        if item.get("id") == record["id"]:
+            processed[i] = record
+            break
+    else:
+        processed.append(record)
+    save_processed(processed)
+
+# -------- Helpers: AI & parsing ---------------------------------------------
+def safe_parse_json(raw: str) -> Dict[str, Any]:
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", raw, re.S)
+        if m:
+            return json.loads(m.group(0))
+        raise
+
+def call_ai(messages: List, max_tokens=400, temperature=0.2, attempts=3, backoff=1.0) -> str:
+    last_exc = None
+    for attempt in range(attempts):
+        try:
+            resp = client.complete(
+                messages=messages,
+                model=MODEL,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                top_p=1.0,
+            )
+            return resp.choices[0].message.content
+        except Exception as e:
+            last_exc = e
+            logging.warning("AI call failed (%d/%d): %s", attempt+1, attempts, e)
+            time.sleep(backoff * (2 ** attempt))
+    raise RuntimeError("AI calls failed") from last_exc
+
+# System prompts
+SYSTEM_EVAL = (
+    "You are a strict JSON-output judge. Given a listing description and requirements, "
+    "return ONLY valid JSON with keys: fit (true/false), score (number 0-100), "
+    "reasons (array of short strings). Respond with nothing else."
+)
+
+SYSTEM_WRITE = "You are a polite message writer. Output plain text only."
+
+def evaluate_listing(description: str, requirements: Dict[str, Any]) -> Dict[str, Any]:
+    payload = {"description": description, "requirements": requirements}
+    messages = [
+        SystemMessage(SYSTEM_EVAL),
+        UserMessage(json.dumps(payload, ensure_ascii=False)),
+    ]
+    raw = call_ai(messages, max_tokens=200, temperature=0.0)  # deterministic
+    try:
+        parsed = safe_parse_json(raw)
+    except Exception:
+        logging.exception("Failed to parse AI eval JSON; raw output below")
+        logging.info("RAW AI EVAL: %s", raw)
+        return {"fit": False, "score": 0, "reasons": ["parse_error"], "raw": raw}
+
+    return {
+        "fit": bool(parsed.get("fit")),
+        "score": float(parsed.get("score", 0)),
+        "reasons": parsed.get("reasons", []) or [],
+        "raw": raw,
+    }
+
+def generate_message(description: str, reasons: List[str], language: str = "German") -> str:
+    prompt = (
+        f"Listing description:\n{description}\n\n"
+        f"Use these reasons to highlight suitability: {reasons}\n"
+        f"Write a short polite message to the landlord in {language}, under 150 words."
+    )
+    messages = [SystemMessage(SYSTEM_WRITE), UserMessage(prompt)]
+    return call_ai(messages, max_tokens=400, temperature=0.4)
+
+# -------- Helpers: Rent API -------------------------------------------------
+def fetch_listings(fetch_url: str) -> List[Dict[str, Any]]:
+    resp = requests.get(fetch_url, timeout=15)
+    resp.raise_for_status()
+    return resp.json()
+
+def post_message(send_url: str, listing_id: str, message_text: str):
+    payload = {"listing_id": listing_id, "message": message_text}
+    resp = requests.post(send_url, json=payload, timeout=15)
+    resp.raise_for_status()
+    return resp
+
+# -------- Pipeline ----------------------------------------------------------
+def run_pipeline(fetch_url: str, send_url: str, requirements: Dict[str, Any],
+                 batch_size: int = 5, db_file: str = PROCESSED_FILE, dry_run: bool = False):
+    processed = load_processed()
+    listings = fetch_listings(fetch_url)
+    logging.info("Fetched %d listings", len(listings))
+
+    for i in range(0, len(listings), batch_size):
+        batch = listings[i:i+batch_size]
+        for item in batch:
+            lid = str(item.get("id", "unknown"))
+            if is_processed(lid, processed):
+                logging.info("Skipping already processed %s", lid)
+                continue
+
+            description = item.get("description", "")
+            logging.info("Processing %s", lid)
+
+            eval_res = evaluate_listing(description, requirements)
+            logging.info("Eval for %s -> fit=%s score=%s reasons=%s", lid, eval_res["fit"], eval_res["score"], eval_res["reasons"])
+
+            record = {
+                "id": lid,
+                "description": description,
+                "fit": eval_res["fit"],
+                "score": eval_res["score"],
+                "reasons": eval_res["reasons"],
+                "message": None,
+                "raw_eval": eval_res.get("raw"),
+                "timestamp": datetime.utcnow().isoformat() + "Z"
+            }
+
+            threshold = requirements.get("min_score", 50)
+            if eval_res["fit"] and eval_res["score"] >= threshold:
+                message_text = generate_message(description, eval_res["reasons"], language=requirements.get("language", "German"))
+                record["message"] = message_text
+                logging.info("Generated message for %s", lid)
+                if not dry_run:
+                    try:
+                        post_message(send_url, lid, message_text)
+                        logging.info("Posted message for %s", lid)
+                    except Exception as e:
+                        logging.exception("Failed to post message for %s: %s", lid, e)
+            else:
+                logging.info("Not a match or below threshold for %s", lid)
+
+            upsert_processed(record, processed)
+
+            # polite pause between items
+            time.sleep(0.6)
+
+        # small pause between batches
+        time.sleep(1.2)
+
+# -------- Example usage -----------------------------------------------------
+if __name__ == "__main__":
+    FETCH_URL = os.environ.get("FETCH_URL", "https://rent-service.example/api/listings")
+    SEND_URL = os.environ.get("SEND_URL", "https://rent-service.example/api/send")
+    REQUIREMENTS = {
+        "max_rent": 800,
+        "city": "Berlin",
+        "move_in_by": "2025-06-01",
+        "allow_pets": False,
+        "min_score": 55,
+        "language": "German"
+    }
+    # dry_run=True will not call the send endpoint
+    run_pipeline(FETCH_URL, SEND_URL, REQUIREMENTS, batch_size=5, dry_run=True)
