@@ -33,7 +33,7 @@ def call_Evaluation_ai(description: str, type: str) -> dict[str, Any]:
     - JSON must have exactly these keys:
         - "fit": boolean (true if listing meets all requirements, false otherwise)
         - "score": number (0-100, indicating how well it meets the requirements)
-        - "reasons": array of short strings explaining why it passes or fails
+        - "reasons": array of strings explaining why it passes or fails for each requirement given
 
     EXAMPLE RESPONSE:
     {{

@@ -1,7 +1,7 @@
 import json
 import sys
 sys.path.append('.')
-from core.wgGesuchtClient import WgGesuchtClient
+from Main.wgGesuchtClient import WgGesuchtClient
 
 # Init client
 client = WgGesuchtClient()

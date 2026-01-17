@@ -4,6 +4,7 @@ from Ai_MessageWriter_Interface import call_MessageWriter_ai
 #from Json_Functions import PROCESSED_FILE
 from SQL_Functions import save_result_db
 from SQL_Functions import is_listing_in_db
+
 import hashlib
 import time
 from Ai_Evaluation_Interface import requirements
@@ -12,11 +13,6 @@ from Ai_Evaluation_Interface import requirements
 def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = True): 
     #temp
     listings = [{
-    "description": (
-        "Spacious 2-bedroom apartment in Berlin Mitte, available from jan 2026, "
-        "rent 750€, no pets allowed, close to public transport and shops."
-    )
-    },{
     "description": (
         "Spacious 2-bedroom apartment in Berlin Mitte, available all time, "
         "rent 400€, pets allowed, close to public transport and shops."
@@ -43,7 +39,7 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                     print(f"Skipping {lid} — already in DB")
                     continue
 
-                print(f"Processing {lid} ...")
+                print(f"Evaluating {lid} ...")
 
                 # call ai to evaluate description against requirements ------------------------
                 print(description, "\n")
@@ -57,9 +53,10 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                 }
 
                 # 2) if fit -> generate and post
-                if evaluation["fit"] and evaluation["score"] >= requirements.get("min_score", 50):
+                if evaluation["fit"] and evaluation["score"] >= requirements[1].get("min_score", 50):
                     # call ai to draft message ------------------------
-                    message_text=call_MessageWriter_ai(description,evaluation["reasons"], language=requirements.get("language","English"))
+                    print(f"Generating Message {lid} ...")
+                    message_text=call_MessageWriter_ai(description,evaluation["reasons"], language=requirements[1].get("language","English"))
                     print(message_text)
                     record["message"] = message_text
                     # post to rent-service API
