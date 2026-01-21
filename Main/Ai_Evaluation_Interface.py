@@ -6,13 +6,13 @@ import re
 from pathlib import Path
 from Ai_Client import call_ai
 
-REQ_FILE = Path("../requirements.json")
-requirements = json.loads(REQ_FILE.read_text(encoding="utf-8"))
+REQ_FILE = Path("../options.json")
+options = json.loads(REQ_FILE.read_text(encoding="utf-8"))
 
 # Example: make a string representation of apartment_preferences without language
 requirements_str = ", ".join(
     f"{k}={v}" 
-    for k, v in requirements[0].items()
+    for k, v in options[0].items()
 )
 def safe_parse_json(raw: str) -> dict[str, Any]:
     try:
@@ -22,8 +22,27 @@ def safe_parse_json(raw: str) -> dict[str, Any]:
         if m:
             return json.loads(m.group(0))
         raise
-def call_Evaluation_ai(description: str, type: str) -> dict[str, Any]:
+def check_location(xs: str, ys: str) -> float:
+    x = float(xs)
+    y = float(ys)
+    
+    midpoint_x = float(options[2].get("midpoint_x"))
+    midpoint_y = float(options[2].get("midpoint_y"))
+    radius_squared = float(options[2].get("radius_squared"))  # radius squared
+    
+    # distance squared from the midpoint
+    dist_squared = (x - midpoint_x)**2 + (y - midpoint_y)**2
+    
+    if dist_squared > radius_squared:
+        return -1  # outside the circle
+    
+    # linear mapping: 1 at center, 0 at edge
+    return max(0.0, 1 - dist_squared / radius_squared)
+
+
+def call_Evaluation_ai(item: str, type: str) -> dict[str, Any]:
     # Use f-string to inject requirements_str into the system message
+    item["location_range_number"] =str(check_location(item.get("geo_longitude","0"), item.get("geo_latitude","0")))
     SYSTEM_EVAL = f"""You are a strict JSON-output evaluator for {type} listings.
     Your task is to check if a listing meets the following requirements:
     {requirements_str}
@@ -39,14 +58,14 @@ def call_Evaluation_ai(description: str, type: str) -> dict[str, Any]:
     {{
     "fit": true,
     "score": 90,
-    "reasons": ["Rent is within limit", "City is correct", "Move-in date is acceptable", "Pets not allowed"]
+    "reasons": ["Rent is within limit", "City is correct", "Move-in date is acceptable"]
     }}
 
     Process the input and respond ONLY in this JSON format."""
 
     messages = [
         SYSTEM_EVAL,
-        description,
+        str(item),
     ]
     raw = call_ai(messages,500,0.1,2,1.0)
 

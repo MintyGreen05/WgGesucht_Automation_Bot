@@ -8,7 +8,7 @@ def save_result_db(db_path: str, row: dict[str, Any]):
     c.execute("""
         CREATE TABLE IF NOT EXISTS results (
             id TEXT PRIMARY KEY,
-            description TEXT,
+            item TEXT,
             fit INTEGER,
             score REAL,
             reasons TEXT,
@@ -17,11 +17,11 @@ def save_result_db(db_path: str, row: dict[str, Any]):
         )
     """)
     c.execute("""
-        INSERT OR REPLACE INTO results (id, description, fit, score, reasons, message)
+        INSERT OR REPLACE INTO results (id, item, fit, score, reasons, message)
         VALUES (?, ?, ?, ?, ?, ?)
     """, (
         row["id"],
-        row["description"],
+        row["item"],
         int(row["fit"]),
         row["score"],
         json.dumps(row["reasons"]),
@@ -38,7 +38,7 @@ def is_listing_in_db(db_path: str, lid: str) -> bool:
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS results (
             id TEXT PRIMARY KEY,
-            description TEXT,
+            item TEXT,
             fit INTEGER,
             score REAL,
             reasons TEXT,
@@ -50,3 +50,23 @@ def is_listing_in_db(db_path: str, lid: str) -> bool:
     exists = cursor.fetchone() is not None
     conn.close()
     return exists
+
+def get_listing_message(db_path, lid):
+    """
+    Retrieve the message for a given listing ID from the database.
+    Returns the message string if found, otherwise None.
+    """
+    try:
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        
+        # Replace 'listings' with your actual table name and 'message' with the column name
+        cursor.execute("SELECT message FROM results WHERE id = ?", (lid,))
+        result = cursor.fetchone()  # Returns a tuple like (message,) or None
+        
+        if result:
+            return result[0]  # The message
+        else:
+            return None
+    finally:
+        conn.close()

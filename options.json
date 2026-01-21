@@ -1,0 +1,21 @@
+[
+  {
+    "max_total_rent": "600, bonus score for lower rents",
+    "city": "Berlin",
+    "move_in_by": "4/3/2026 or near that date, bonus score for closer dates",
+    "move_out_by": "15/7/2026 or near that date, bonus score for closer dates",
+    "might_accepts_students": "true or unspecified",
+    "might_accepts_male_tenants": "true or unspecified",
+    "might_accepted_age_range_contains": "has 21 or unspecified",
+    "location_range_number": "acceptable if bigger than 0, bonus score for numbers closer to 1"
+  },
+  {
+    "min_score": 55,
+    "language": "German"
+  },
+  {
+    "midpoint_x": "13.33667738",
+    "midpoint_y": "52.54002524",
+    "radius_squared": "0.0149"
+  }
+]

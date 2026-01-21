@@ -116,7 +116,8 @@ class WgGesuchtClient:
             self.refreshToken = jsonBody['detail']['refresh_token']
             self.userId = jsonBody['detail']['user_id']
             self.devRefNo = jsonBody['detail']['dev_ref_no']
-            self.phpSession = r.cookies['PHPSESSID']
+           
+            #self.phpSession = r.cookies['PHPSESSID']
             return True
 
         else:

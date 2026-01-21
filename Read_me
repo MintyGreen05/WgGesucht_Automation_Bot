@@ -1,0 +1,8 @@
+Steps:
+1.open Main/initialize.py input your email and password and run initialize
+2.run Main/get_city_id.py and note the id of the city you are searching in
+3.edit the 3 json files in the program folder outside "/Main" "options","message_guide", "message_guide"
+4.run Main/Pipeline 
+
+Notes:
+catagories: 0=WG-Zimmer, 1=1-Zimmer-Wohnung, 2=Wohnung, 3=Haus

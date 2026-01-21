@@ -1,7 +1,7 @@
 import json
 import sys
 sys.path.append('.')
-from Main.wgGesuchtClient import WgGesuchtClient
+from WgGesuchtClient import WgGesuchtClient
 
 
 # Init client
@@ -10,7 +10,7 @@ client = WgGesuchtClient()
 
 # Option 1: Login & export account
 # Try to login with credentials
-if client.login('username', 'password'):
+if client.login('youssefhabashy.work@gmail.com', 'superman123V@!'):
     
     # Logged in, export account
     account = client.exportAccount()
