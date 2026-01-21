@@ -101,4 +101,4 @@ class WgApiInterface:
         Call the plugin's message sending function (if available)
         """
         # Example — adjust ONLY if plugin already supports it
-        return self.client.sendMessage(offer_id, message)
+        return self.client.contactOffer(offer_id, message)

@@ -8,7 +8,7 @@ if client.login('username', 'password'):
 
     # Save account object (e.g. Save as file)
     jsonAccount = json.dumps(account)
-    with open('account.json', 'w') as file:
+    with open('../account.json', 'w') as file:
         file.write(jsonAccount)
 
     # Client is ready, do stuff

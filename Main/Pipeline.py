@@ -19,15 +19,17 @@ wg_api = WgApiInterface()
 def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = True,update_run: bool = False): 
     #temp
     listings = wg_api.fetch_offers()
+    print("fetched ", len(listings), " listings from wg-gesucht")
     
     # call rent api to get description ------------------------
     #listings = fetch_listings(fetch_url)
     for i in range(0, len(listings), batch_size):
-            
+            batch_number = i // batch_size + 1
             batch = listings[i:i+batch_size]
+            item_number = 1
             for item in batch:
-
-                
+                print("----------------------------------------")
+                print(item_number,"/", 5, " item in batch ", batch_number ,"  ", item_number+ i, "/", len(listings))
                 #description = item.get("description", "").strip()  # remove leading/trailing spaces
 
                 """if not description:
@@ -40,16 +42,19 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                 if not lid:
                     # skip this listing if id is empty
                     print("Skipping listing with empty id")
+                    item_number += 1
                     continue
 
                 # check if already in DB
                 if not update_run:
                     if is_listing_in_db(db_path, lid):
                         print(f"Skipping {lid} — already in DB")
+                        item_number += 1
                         continue
                 else:
-                    if is_listing_in_db(db_path, lid) and get_listing_message(db_path, lid) is not None:
+                    if is_listing_in_db(db_path, lid) and get_listing_message(db_path, lid):
                         print(f"Skipping {lid} — already messaged in DB")
+                        item_number += 1
                         continue
 
                 print(f"Evaluating {lid} ...")
@@ -62,7 +67,7 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                 record = {
                     "id": lid, "item": str(item),
                     "fit": evaluation["fit"], "score": evaluation["score"],
-                    "reasons": evaluation["reasons"], "message": None
+                    "reasons": evaluation["reasons"], "message": None, "message_sent": 0
                 }
 
                 # 2) if fit -> generate and post
@@ -77,7 +82,9 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                         try:
                             #post_message_to_api(send_url, lid, message_text)
                             wg_api.send_message(lid, message_text)
+                            record["message_sent"] = 1
                             print("Sent message for", lid)
+
                         except Exception as e:
                             print(" Failed to post:", e)
                     print("-------------------------------------------------------")
@@ -85,36 +92,9 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                 # save result to DB/log
                 save_result_db(db_path, record)
                 # small delay to be polite / avoid rate limits
+                item_number += 1
                 time.sleep(0.5)
             # after each batch, small pause
             time.sleep(1.0)
 
-pipeline_start()
-"""
-def test():
-    listings = wg_api.fetch_offers(
-    city_id="23",
-    categories="0,1,2,3",
-    max_rent="800",
-    min_size="20",
-    )
-    lid = listings["offer_id"]
-    detail = wg_api.fetch_offer_detail(lid)
-    description = detail.get("description", "").strip()
-    print(description)
-
-print(wg_api.fetch_offers()[0])"""
-
-"""client = WgGesuchtClient()
-with open('../account.json', 'r') as file:
-    jsonAccount = file.read()
-    account = json.loads(jsonAccount)
-    client.importAccount(account)
-    # Client is ready, do stuff
-offer1 = client.offers("8", "1", "600", "10", "1")[0]
-print(offer1)
-print("==============================")
-print(client.offerDetail(offer1['offer_id']))"""
-#offers(self, cityId: str, categories: str, maxRent: str, minSize: str, page: str = '1')
-#test()
-#pipeline_start()
+pipeline_start(dry_run= True, update_run= False)

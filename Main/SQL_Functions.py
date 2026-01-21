@@ -13,19 +13,21 @@ def save_result_db(db_path: str, row: dict[str, Any]):
             score REAL,
             reasons TEXT,
             message TEXT,
+            message_sent INTEGER,
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
     c.execute("""
-        INSERT OR REPLACE INTO results (id, item, fit, score, reasons, message)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO results (id, item, fit, score, reasons, message, message_sent)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
         row["id"],
         row["item"],
         int(row["fit"]),
         row["score"],
         json.dumps(row["reasons"]),
-        row.get("message")
+        row.get("message"),
+        row.get("message_sent")
     ))
     conn.commit()
     conn.close()
@@ -43,6 +45,7 @@ def is_listing_in_db(db_path: str, lid: str) -> bool:
             score REAL,
             reasons TEXT,
             message TEXT,
+            message_sent INTEGER,
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
@@ -51,22 +54,23 @@ def is_listing_in_db(db_path: str, lid: str) -> bool:
     conn.close()
     return exists
 
+
 def get_listing_message(db_path, lid):
     """
-    Retrieve the message for a given listing ID from the database.
-    Returns the message string if found, otherwise None.
+    Returns True if message_sent == 1 for this listing ID,
+    otherwise returns False.
     """
     try:
         conn = sqlite3.connect(db_path)
         cursor = conn.cursor()
-        
-        # Replace 'listings' with your actual table name and 'message' with the column name
-        cursor.execute("SELECT message FROM results WHERE id = ?", (lid,))
-        result = cursor.fetchone()  # Returns a tuple like (message,) or None
-        
-        if result:
-            return result[0]  # The message
-        else:
-            return None
+
+        cursor.execute(
+            "SELECT message_sent FROM results WHERE id = ?",
+            (lid,)
+        )
+        result = cursor.fetchone()
+
+        return bool(result[0]) if result is not None else False
+
     finally:
         conn.close()

@@ -20,7 +20,9 @@ for row in rows:
     print("score:", row[3])
     print("reasons:", json.loads(row[4]))
     print("message:", row[5])
-    print("timestamp:", row[6] if len(row) > 6 else None)
+    print("message_sent:", row[6])
+    print("timestamp:", row[7])
+
     print("-" * 80)  # separator between rows
 
 conn.close()

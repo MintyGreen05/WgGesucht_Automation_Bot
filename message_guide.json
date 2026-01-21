@@ -1,6 +1,26 @@
 {
-    "tone": "Polite and enthusiastic",
-    "sender_name": "Youssef Ibrahim",
-    "structure": "Greeting, Introduction (who you are and why you're interested), Highlight relevant details from your profile, Express enthusiasm for the property, Closing statement and call to action, Output plain text only. Do not include any filler fields like [Name]",
-    "example": "Hello! My name is Youssef, and I'm very interested in your apartment listing. I am a responsible tenant with a stable income and excellent references. I love the location and the amenities your apartment offers. I would be thrilled to discuss this opportunity further. Thank you for considering my application!"
+  "tone": "Polite, calm, natural, and trustworthy (not promotional or exaggerated)",
+  "sender_name": "Youssef Ibrahim",
+  "length": "60–130 words",
+  "rules": [
+    "Do not invent personal details beyond what is explicitly stated here.",
+    "Avoid marketing language such as 'luxurious', 'exclusive', or exaggerated praise.",
+    "Do not use placeholders like [Name] or [Job].",
+    "Use clear, simple sentences that sound natural to private landlords.",
+    "Only reference apartment details that are present in the listing."
+  ],
+  "known_personal_facts": {
+    "status": "Student",
+    "field_of_study": "Computer Science",
+    "university_support": "Receives regular monthly financial support from the university, providing stable pocket money"
+  },
+  "structure": [
+    "Short polite greeting with name",
+    "One sentence explaining current studies",
+    "Brief mention of financial stability via university support (without exaggeration)",
+    "Why the apartment is a good fit (only listing-based facts)",
+    "Statement that all required documents are available upon request",
+    "Polite closing and call to action"
+  ],
+  "example": "Hello, my name is Youssef Ibrahim. I am currently studying Computer Science and am very interested in your apartment listing. During my studies, I receive regular monthly financial support from my university, which allows me to reliably cover my rent. The conditions of the apartment seem well suited to my current situation. All required documents can be provided upon request. I would be happy to hear back from you or arrange a viewing. Thank you for your time and kind regards, Youssef Ibrahim"
 }
