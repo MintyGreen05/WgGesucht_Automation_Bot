@@ -1,5 +1,5 @@
 {
-  "tone": "Polite, calm, natural, and trustworthy (not promotional or exaggerated)",
+  "tone": "Polite, calm, natural, and trustworthy, friendly (not promotional or exaggerated)",
   "sender_name": "Youssef Ibrahim",
   "length": "60–130 words",
   "rules": [
@@ -7,20 +7,25 @@
     "Avoid marketing language such as 'luxurious', 'exclusive', or exaggerated praise.",
     "Do not use placeholders like [Name] or [Job].",
     "Use clear, simple sentences that sound natural to private landlords.",
-    "Only reference apartment details that are present in the listing."
+    "Only reference apartment details that are present in the listing.",
+    "Do not attempt to make statments that you are unsure off.",
+    "do not say sentences like: '[my desired date] which is close to your available date of [listed date]', 'fitting within your specified age range' or similar. just state your desired date and personal info and what you are looking for plainly."
   ],
   "known_personal_facts": {
     "status": "Student",
-    "field_of_study": "Computer Science",
+    "field_of_study": "Computer Engineering in Berlin",
+    "age": "21 years old",
+    "looking_to_rent_in_dates": "March 2026 to July 2026",
     "university_support": "Receives regular monthly financial support from the university, providing stable pocket money"
   },
   "structure": [
     "Short polite greeting with name",
     "One sentence explaining current studies",
     "Brief mention of financial stability via university support (without exaggeration)",
-    "Why the apartment is a good fit (only listing-based facts)",
+    "Clear statement of intended rental period",
+    "apartment location fits my needs",
     "Statement that all required documents are available upon request",
     "Polite closing and call to action"
   ],
-  "example": "Hello, my name is Youssef Ibrahim. I am currently studying Computer Science and am very interested in your apartment listing. During my studies, I receive regular monthly financial support from my university, which allows me to reliably cover my rent. The conditions of the apartment seem well suited to my current situation. All required documents can be provided upon request. I would be happy to hear back from you or arrange a viewing. Thank you for your time and kind regards, Youssef Ibrahim"
+  "example": "Hello, my name is Youssef 21 years old. I am currently studying Computer Science and am very interested in your apartment listing. During my studies, I receive regular monthly financial support from my university, which allows me to reliably cover my rent, I am looking to rent starting in March to July 2026. The conditions of the apartment seem well suited to my current situation. All required documents can be provided upon request. I would be happy to hear back from you or arrange a viewing. Thank you for your time and kind regards, Youssef Ibrahim"
 }

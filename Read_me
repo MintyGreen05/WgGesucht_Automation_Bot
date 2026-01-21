@@ -1,8 +1,12 @@
 Steps:
 1.open Main/initialize.py input your email and password and run initialize
 2.run Main/get_city_id.py and note the id of the city you are searching in
-3.edit the 3 json files in the program folder outside "/Main" "options","message_guide", "message_guide"
-4.run Main/Pipeline 
+3.edit/create the 3 json files in the program folder outside "/Main" "options","message_guide", "message_guide"
+4.create results.db
+5.generate a .env with KEY_TOKEN="your github market token"
+6.run to test Main/Pipeline nothing will be sent if dry-run = True
+7.in Main/Pipeline you can change dry-run = False to allow sending messages & wipe database from results.db
+8.run Main/Pipeline
 
 Notes:
 catagories: 0=WG-Zimmer, 1=1-Zimmer-Wohnung, 2=Wohnung, 3=Haus

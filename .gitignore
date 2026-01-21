@@ -1,6 +1,4 @@
 .env
 results.db
-search_data.json
-requirements.json
 account.json
-Main/ig
+message_guide.json

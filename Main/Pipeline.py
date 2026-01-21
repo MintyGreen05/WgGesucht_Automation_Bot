@@ -18,6 +18,7 @@ wg_api = WgApiInterface()
 # Parameters --------------------------------
 def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = True,update_run: bool = False): 
     #temp
+    print("fetching listings from wg-gesucht...")
     listings = wg_api.fetch_offers()
     print("fetched ", len(listings), " listings from wg-gesucht")
     
@@ -28,7 +29,7 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
             batch = listings[i:i+batch_size]
             item_number = 1
             for item in batch:
-                print("----------------------------------------")
+                print("---------------------------------------------------")
                 print(item_number,"/", 5, " item in batch ", batch_number ,"  ", item_number+ i, "/", len(listings))
                 #description = item.get("description", "").strip()  # remove leading/trailing spaces
 
@@ -87,7 +88,6 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
 
                         except Exception as e:
                             print(" Failed to post:", e)
-                    print("-------------------------------------------------------")
 
                 # save result to DB/log
                 save_result_db(db_path, record)

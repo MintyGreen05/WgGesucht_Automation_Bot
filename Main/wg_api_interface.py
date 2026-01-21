@@ -1,6 +1,7 @@
 # Main/wg_api_interface.py
 import json
 from typing import List, Dict, Any
+from pathlib import Path
 from wgGesuchtClient import WgGesuchtClient
 import time
 
@@ -19,6 +20,7 @@ class WgApiInterface:
 
 
     def fetch_offers(self):
+        
         # Load search parameters
         with open("../search_data.json", "r") as file:
             search_details = json.load(file)
@@ -51,13 +53,16 @@ class WgApiInterface:
                 except Exception as e:
                     print(f"API call failed (attempt {attempt + 1}): {e}")
                     time.sleep(delay)
-                    delay *= 2  # exponential backoff
+                    delay *= 3  # exponential backoff
             return None
 
         all_offer_details = []
         page = 1
 
-        while page < 2:
+        REQ_FILE = Path("../options.json")
+        options = json.loads(REQ_FILE.read_text(encoding="utf-8"))
+        while page <= options[1].get("number_of_pages", 20):
+            print(page, "out of", options[1].get("number_of_pages", 20), "Pages being fetched...")
             # Fetch minimal offers for this page
             try:
                 offers = safe_api_call(
@@ -92,7 +97,7 @@ class WgApiInterface:
 
             page += 1
             # Optional: small delay between pages
-            time.sleep(0.5)
+            time.sleep(0.3)
 
         return all_offer_details
 
