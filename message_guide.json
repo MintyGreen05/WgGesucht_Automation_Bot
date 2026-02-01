@@ -15,7 +15,8 @@
     "status": "Student",
     "field_of_study": "Computer Engineering in Berlin",
     "age": "21 years old",
-    "looking_to_rent_in_dates": "March 2026 to July 2026",
+    "looking_to_rent_starting": "March 2026, this is an important field",
+    "looking_to_rent_ending": "July 2026 , this is an important field",
     "university_support": "Receives regular monthly financial support from the university, providing stable pocket money"
   },
   "structure": [

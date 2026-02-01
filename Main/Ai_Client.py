@@ -25,7 +25,7 @@ def call_ai(messages: list, max_tokens=400, temperature=0.2, attempts=2, backoff
     ]
     last_exc = None
     for attempt in range(attempts):
-        try:
+        try:    
             resp = client.complete(
                 messages=final_messages,
                 model=model,
@@ -35,6 +35,7 @@ def call_ai(messages: list, max_tokens=400, temperature=0.2, attempts=2, backoff
             )
             return resp.choices[0].message.content
         except Exception as e:
+            print(f"AI call failed (attempt {attempt + 1}): {e}")
             last_exc = e
             logging.warning("AI call failed (%d/%d): %s", attempt+1, attempts, e)
             time.sleep(backoff * (2 ** attempt))

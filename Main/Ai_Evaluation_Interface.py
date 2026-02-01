@@ -67,6 +67,7 @@ def call_Evaluation_ai(item: str, type: str) -> dict[str, Any]:
         SYSTEM_EVAL,
         str(item),
     ]
+    print("Calling AI for evaluation...")
     raw = call_ai(messages,500,0.1,2,1.0)
 
     try:

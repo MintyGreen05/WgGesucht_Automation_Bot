@@ -80,14 +80,14 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
                     record["message"] = message_text
                     # post to rent-service API
                     if(not dry_run):
-                        try:
+                        """try:"""
                             #post_message_to_api(send_url, lid, message_text)
-                            wg_api.send_message(lid, message_text)
-                            record["message_sent"] = 1
-                            print("Sent message for", lid)
+                        wg_api.send_message(lid, message_text)
+                        record["message_sent"] = 1
+                        print("Sent message for", lid)
 
-                        except Exception as e:
-                            print(" Failed to post:", e)
+                        """except Exception as e:
+                            print(" Failed to post:", e)"""
 
                 # save result to DB/log
                 save_result_db(db_path, record)
@@ -97,4 +97,6 @@ def pipeline_start(batch_size: int = 5,db_path="../results.db",dry_run: bool = T
             # after each batch, small pause
             time.sleep(1.0)
 
-pipeline_start(dry_run= True, update_run= False)
+while(True):
+    pipeline_start(dry_run= True, update_run= True)
+    time.sleep(5 * 60 * 60*2)  # wait 5 minutes before next run

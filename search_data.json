@@ -1,6 +1,6 @@
 {
     "city_id": "8",
-    "catagories": "0,1,2,3",
+    "catagories": "1",
     "max_rent": "600",
     "min_size": "10"
 }

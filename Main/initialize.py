@@ -1,7 +1,7 @@
 from wgGesuchtClient import WgGesuchtClient
 import json
 client = WgGesuchtClient()
-if client.login('email', 'password'):
+if client.login('youssefhabashy.work@gmail.com', 'superman123V@!'):
     
     # Logged in, export account
     account = client.exportAccount()
